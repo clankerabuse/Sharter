@@ -8,13 +8,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 
 class KohlchanEndpoints(lynxchanSite: LynxchanSite) : LynxchanEndpoints(lynxchanSite) {
   override fun reply(chanDescriptor: ChanDescriptor): HttpUrl {
-    when (chanDescriptor) {
-      is ChanDescriptor.ICatalogDescriptor -> {
-        return "${lynxchanDomain}/newThread.js?json=1".toHttpUrl()
-      }
-      is ChanDescriptor.ThreadDescriptor -> {
-        return "${lynxchanDomain}/replyThread.js?json=1".toHttpUrl()
-      }
+    return when (chanDescriptor) {
+      is ChanDescriptor.ICatalogDescriptor -> "${lynxchanDomain}/newThread.js?json=1".toHttpUrl()
+      is ChanDescriptor.ThreadDescriptor -> "${lynxchanDomain}/replyThread.js?json=1".toHttpUrl()
     }
   }
 }
