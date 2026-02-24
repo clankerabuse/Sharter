@@ -31,7 +31,7 @@ import com.github.k1rakishou.chan.ui.compose.providers.LocalChanTheme
 import com.github.k1rakishou.chan.ui.compose.providers.LocalContentPaddings
 import com.github.k1rakishou.chan.ui.controller.base.ControllerKey
 
-interface NormalLazyListScaffold : LazyListScaffoldShared
+interface NormalLazyListScaffold : ListScaffoldShared
 
 class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
   @Composable
@@ -47,7 +47,7 @@ class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
     val chanTheme = LocalChanTheme.current
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
-    val contentPaddings = LocalContentPaddings.current
+    val localContentPaddings = LocalContentPaddings.current
 
     val alphaAnimatable = remember { Animatable(initialValue = 0f) }
     var headerMeasured by remember { mutableStateOf(header == null) }
@@ -62,14 +62,14 @@ class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
           .align(Alignment.Center)
           .background(chanTheme.backColorCompose)
       ) {
-        var lazyListPaddings by remember { mutableStateOf(PaddingValues.Zero) }
+        var contentPaddings by remember { mutableStateOf(PaddingValues.Zero) }
 
         if (header != null) {
           Column(
             modifier = Modifier
               .onSizeChanged { intSize ->
-                lazyListPaddings = with(density) {
-                  lazyListPaddings.copy(layoutDirection = layoutDirection, top = intSize.height.toDp())
+                contentPaddings = with(density) {
+                  contentPaddings.copy(layoutDirection = layoutDirection, top = intSize.height.toDp())
                 }
 
                 headerMeasured = true
@@ -80,16 +80,16 @@ class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
               .consumeClicks(enabled = true)
               .zIndex(1f)
           ) {
-            Spacer(modifier = Modifier.height(contentPaddings.calculateTopPadding()))
+            Spacer(modifier = Modifier.height(localContentPaddings.calculateTopPadding()))
 
             Box {
               header()
             }
           }
         } else {
-          LaunchedEffect(key1 = contentPaddings) {
-            lazyListPaddings = with(density) {
-              lazyListPaddings.copy(layoutDirection = layoutDirection, top = contentPaddings.calculateTopPadding())
+          LaunchedEffect(key1 = localContentPaddings) {
+            contentPaddings = with(density) {
+              contentPaddings.copy(layoutDirection = layoutDirection, top = localContentPaddings.calculateTopPadding())
             }
           }
         }
@@ -104,15 +104,15 @@ class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
           modifier = Modifier
             .graphicsLayer { alpha = alphaAnimatable.value }
         ) {
-          body(lazyListPaddings)
+          body(contentPaddings)
         }
 
         if (footer != null) {
           Column(
             modifier = Modifier
               .onSizeChanged { intSize ->
-                lazyListPaddings = with(density) {
-                  lazyListPaddings.copy(layoutDirection = layoutDirection, bottom = intSize.height.toDp())
+                contentPaddings = with(density) {
+                  contentPaddings.copy(layoutDirection = layoutDirection, bottom = intSize.height.toDp())
                 }
 
                 footerMeasured = true
@@ -124,14 +124,14 @@ class NormalLazyListScaffoldBuilder : NormalLazyListScaffold {
               .zIndex(1f)
           ) {
             Box {
-              footer(contentPaddings.calculateBottomPadding(controllerKey))
+              footer(localContentPaddings.calculateBottomPadding(controllerKey))
             }
           }
         } else {
-          LaunchedEffect(key1 = contentPaddings) {
-            lazyListPaddings = with(density) {
-              val bottom = contentPaddings.calculateBottomPadding(controllerKey)
-              lazyListPaddings.copy(layoutDirection = layoutDirection, bottom = bottom)
+          LaunchedEffect(key1 = localContentPaddings) {
+            contentPaddings = with(density) {
+              val bottom = localContentPaddings.calculateBottomPadding(controllerKey)
+              contentPaddings.copy(layoutDirection = layoutDirection, bottom = bottom)
             }
           }
         }
